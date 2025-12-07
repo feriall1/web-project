@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نابلس للمواصلات - تتبع الباصات الذكي</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- زر لوضع النهار واليل -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun sun"></i>
+        <i class="fas fa-moon moon"></i>
+    </div>
+
+    <!--الوقت بتحدث تلقائي -->
+    <div class="time-display" id="timeDisplay"></div>
+
+    <!-- غلاف التطبيق -->
+    <div class="app-wrapper">
+        <!-- هيدر -->
+        <header class="hero-section">
+            <div class="hero-icon">
+                🚌
+            </div>
+            <h1 class="hero-title" id="heroTitle">نظام تتبع باصات نابلس</h1>
+            <p class="hero-subtitle" id="heroSubtitle">تتبع مباشر لباصات المدينة لحظة بلحظة 🚌🗺️</p>
+            <div class="live-badge">
+                <span class="pulse-dot"></span>
+                <span id="liveTrackingText">🔴 تتبع مباشر</span>
+            </div>
+        </header>
+
+        <!-- التبويب -->
+        <div class="nav-tabs" id="navTabs">
+            
+        <!-- افسام التبويب-->
+            <div class="nav-tab active" data-tab="tracking">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>تتبع الباصات</span>
+            </div>
+            <div class="nav-tab" data-tab="smartcard">
+                <i class="fas fa-credit-card"></i>
+                <span>البطاقة الذكية</span>
+            </div>
+            <div class="nav-tab" data-tab="payment">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>طرق الدفع</span>
+            </div>
+            <div class="nav-tab" data-tab="reviews">
+                <i class="fas fa-star"></i>
+                <span>تقييم الخدمة</span>
+            </div>
+        </div>
+
+        <!-- البحث -->
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن خط أو محطة أو منطقة...">
+                <button class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <!--مربعات-->
+        <div class="stats-container">
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        🚌
+                    </div>
+                    <div class="stat-value" id="totalBuses">0</div>
+                    <div class="stat-label">باص نشط</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        🗺
+                    </div>
+                    <div class="stat-value" id="totalRoutes">0</div>
+                    <div class="stat-label">خط رئيسي</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        🚏
+                    </div>
+                    <div class="stat-value" id="totalStations">0</div>
+                    <div class="stat-label">محطة</div>
+                </div>
+                <di</div>v class="stat-card">
+                    <div class="stat-icon">
+                        💳
+                    </div>
+                    <div class="stat-value" id="cardUsers">0</div>
+                    <div class="stat-label">حامل بطاقة</div>
+                </div>
+            </div>
+        </div>
+        
+
+        <!-- عند خطوط التتبع -->
+        <div class="tab-content active" id="trackingTab">
+            <main class="main-content">
+                <aside class="routes-sidebar">
+                    <h2 class="sidebar-title">
+                        <i class="fas fa-route"></i>
+                        <span>خطوط نابلس</span>
+                    </h2>
+                    <div id="routesList">
+                    </div>
+                </aside>
+
+                <!-- فوق الخريطه -->
+                <section class="tracking-area">
+                    <div class="tracking-header">
+                        <h2 class="tracking-title" id="trackingTitle">اختر خط لعرض التفاصيل</h2>
+                        <button class="refresh-btn" id="refreshBtn">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>تحديث البيانات</span>
+                        </button>
+                    </div>
+
+                    <!--الخريطه -->
+                    <div class="map-container" id="mapContainer">
+                        <div class="map-grid"></div>
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                🗺
+                            </div>
+                            <p class="empty-text">اختر خط من القائمة لعرض موقع الباصات</p>
+                        </div>
+                    </div>
+
+                    <!-- المفتاح عند تحت الخريطه -->
+                    <div class="legend-container">
+                        <h3 class="legend-title">
+                            <i class="fas fa-map-signs"></i>
+                            <span>مفتاح الخريطة</span>
+                        </h3>
+                        <div class="legend-items">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #8a9a5b;"></div>
+                                <span>جامعة النجاح - الحرم القديم</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #b8860b;"></div>
+                                <span>جامعة النجاح - الحرم الجديد</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #d2691e;"></div>
+                                <span>المناطق السكنية</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #228b22;"></div>
+                                <span>ضواحي نابلس</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- مربعات الباصات -->
+                    <div class="buses-list" id="busesList">
+                        <!-- Buses will be rendered here -->
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- البطاقه -->
+        <div class="tab-content" id="smartcardTab">
+            <div class="card-container">
+                <h2 class="sidebar-title">
+                    <i class="fas fa-credit-card"></i>
+                    <span>البطاقة الذكية للنقل</span>
+                </h2>
+                <p style="margin-bottom: 20px; color: var(--text-light);">
+                    استخدم بطاقتك الذكية لدفع أجرة الباص بسهولة وأمان. يمكنك شحن رصيد البطاقة أو شراء بطاقة جديدة.
+                </p>
+                
+                <div id="cardAlert"></div>
+                
+                <div class="card-form" id="existingCardForm">
+                    <div class="form-group">
+                        <label class="form-label" for="cardNumber">رقم البطاقة</label>
+                        <input type="text" class="form-input" id="cardNumber" placeholder="أدخل رقم بطاقتك" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="cardBalance">شحن الرصيد (شيكل)</label>
+                        <input type="number" class="form-input" id="cardBalance" placeholder="المبلغ المطلوب شحنه" min="5" max="500">
+                    </div>
+                    <button class="form-btn" id="rechargeBtn">
+                        <i class="fas fa-coins"></i>
+                        <span>شحن البطاقة</span>
+                    </button>
+                    <button class="form-btn secondary" id="checkBalanceBtn">
+                        <i class="fas fa-wallet"></i>
+                        <span>فحص الرصيد</span>
+                    </button>
+                </div>
+                
+                <div style="margin: 30px 0; text-align: center; position: relative;">
+                    <div style="height: 1px; background: var(--border-color);"></div>
+                    <span style="background: var(--card-bg); padding: 0 15px; position: absolute; top: -10px; right: 50%; transform: translateX(50%); color: var(--text-light); font-weight: 600;">أو</span>
+                </div>
+                
+                <button class="form-btn" id="newCardBtn" style="width: 100%; margin-bottom: 30px;">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>شراء بطاقة جديدة</span>
+                </button>
+                  <!-- لما اضغط ع شراء -->
+                <div id="newCardForm" style="display: none;">
+                    <div class="card-form">
+                        <div class="form-group">
+                            <label class="form-label" for="userName">الاسم الكامل</label>
+                            <input type="text" class="form-input" id="userName" placeholder="أدخل اسمك الكامل">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="userPhone">رقم الهاتف</label>
+                            <input type="tel" class="form-input" id="userPhone" placeholder="05XXXXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="initialBalance">رصيد ابتدائي (شيكل)</label>
+                            <input type="number" class="form-input" id="initialBalance" placeholder="الحد الأدنى 20 شيكل" min="20" max="500">
+                        </div>
+                        <button class="form-btn" id="purchaseCardBtn">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>شراء البطاقة (10 شيكل)</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- شكل البطاقه الافتراضي -->
+                <div id="cardDisplay" style="display: none;">
+                    <div class="smart-card">
+                        <div class="card-chip"></div>
+                        <div class="card-number" id="displayCardNumber">**** **** **** ****</div>
+                        <div class="card-details">
+                            <div>
+                                <div style="font-size: 14px; opacity: 0.8;">حامل البطاقة</div>
+                                <div style="font-size: 18px; font-weight: 700;" id="displayCardName">الاسم</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; opacity: 0.8;">صلاحية حتى</div>
+                                <div style="font-size: 18px; font-weight: 700;" id="displayCardExpiry">12/27</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; opacity: 0.8; margin-top: 20px;">الرصيد المتاح</div>
+                        <div class="card-balance" id="displayCardBalance">0.00 ₪</div>
+                    </div>
+                </div>
+                
+                <!-- وين يشحن-->
+                <div style="margin-top: 30px;">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-bolt"></i>
+                        <span>طرق شحن البطاقة</span>
+                    </h3>
+                    <p style="margin-bottom: 20px; color: var(--text-light);">
+                        اختر الطريقة المناسبة لك لشحن بطاقتك الذكية
+                    </p>
+                    
+                    <div class="charging-methods" id="chargingMethods">
+                        <!-- Charging methods will be rendered here -->
+                    </div>
+                    
+                    <!-- اختيار الطريقه -->
+                    <div style="margin-top: 30px;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 15px;">
+                            <i class="fas fa-check-circle"></i>
+                            <span>طريقة الشحن المختارة</span>
+                        </h4>
+                        <div id="selectedCharging">
+                            <div class="selected-charging">
+                                <div class="selected-icon">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <div class="selected-info">
+                                    <h4>محل قريب</h4>
+                                    <p>شحن من أقرب محل معتمد</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- كيف يدفع -->
+        <div class="tab-content" id="paymentTab">
+            <div class="payment-container">
+                <h2 class="sidebar-title">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>طرق الدفع المتاحة</span>
+                </h2>
+                <p style="margin-bottom: 20px; color: var(--text-light);">
+                    اختر طريقة الدفع المناسبة لك للاستفادة من خدمات النقل في نابلس.
+                </p>
+                
+                <div class="payment-methods">
+                    <!-- الكاش -->
+                    <div class="payment-method active" id="cashMethod">
+                        <div class="payment-header">
+                            <div class="payment-icon">
+                                <i class="fas fa-money-bill"></i>
+                            </div>
+                            <div class="payment-title">
+                                <h3>الدفع نقداً (كاش)</h3>
+                                <p class="payment-desc">الدفع المباشر للسائق</p>
+                            </div>
+                            <div class="payment-select">
+                                <div class="select-circle"></div>
+                            </div>
+                        </div>
+                        <div class="payment-details">
+                            <div class="payment-features">
+                                <div class="feature">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>دفع مباشر عند الصعود</span>
+                                </div>
+                                <div class="feature">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>لا حاجة لبطاقة أو حساب</span>
+                                </div>
+                                <div class="feature">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>مناسب للجميع</span>
+                                </div>
+                            </div>
+                            <div class="payment-info">
+                                <div class="info-item">
+                                    <span class="info-label">الأجرة:</span>
+                                    <span class="info-value">3-5 شيكل حسب المسافة</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">المتاح في:</span>
+                                    <span class="info-value">جميع الباصات</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- البطاقه الخاصه بلباص -->
+                    <div class="payment-method" id="cardMethod">
+                        <div class="payment-header">
+                            <div class="payment-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="payment-title">
+                                <h3>البطاقة الذكية</h3>
+                                <p class="payment-desc">استخدام البطاقة الذكية</p>
+                            </div>
+                            <div class="payment-select">
+                                <div class="select-circle"></div>
+                            </div>
+                        </div>
+                        <div class="payment-details">
+                            <div class="payment-features">
+                                <div class="feature">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>خصم 10% على كل رحلة</span>
+                                </div>
+                                <div class="feature">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>شحن سهل ومتعدد الطرق</span>
+                                </div>
+                                <div class="feature">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>تتبع المصروفات</span>
+                                </div>
+                            </div>
+                            <div class="payment-info">
+                                <div class="info-item">
+                                    <span class="info-label">الخصم:</span>
+                                    <span class="info-value">10% على جميع الرحلات</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">الميزة:</span>
+                                    <span class="info-value">لا حاجة للنقود</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- بعمل سيليكت عالطريقه -->
+                <div class="current-payment">
+                    <h3 class="payment-selection-title">
+                        <i class="fas fa-check-circle"></i>
+                        <span>طريقة الدفع المختارة</span>
+                    </h3>
+                    <div class="selected-method" id="selectedMethod">
+                        <div class="selected-icon">
+                            <i class="fas fa-money-bill"></i>
+                        </div>
+                        <div class="selected-info">
+                            <h4>الدفع نقداً (كاش)</h4>
+                            <p>سيتم الدفع مباشرة للسائق عند الصعود</p>
+                        </div>
+                    </div>
+                    <div class="payment-instructions" id="paymentInstructions">
+                        <h4>تعليمات الدفع:</h4>
+                        <p>✅ أحضر المبلغ النقدي المطلوب</p>
+                        <p>✅ ادفع للسائق مباشرة عند الصعود</p>
+                        <p>✅ اطلب إيصال إذا لزم الأمر</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الرأي -->
+        <div class="tab-content" id="reviewsTab">
+            <div class="review-container">
+                <h2 class="sidebar-title">
+                    <i class="fas fa-star"></i>
+                    <span>شاركنا رأيك</span>
+                </h2>
+                <p style="margin-bottom: 20px; color: var(--text-light);">
+                    رأيك مهم لنا! ساعدنا في تحسين خدمة النقل في نابلس.
+                </p>
+                
+                <div class="review-form">
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 10px; color: var(--primary-color);">تقييم الخدمة</div>
+                        <div class="review-rating" id="ratingStars">
+                            <span class="star" data-rating="5">★</span>
+                            <span class="star" data-rating="4">★</span>
+                            <span class="star" data-rating="3">★</span>
+                            <span class="star" data-rating="2">★</span>
+                            <span class="star" data-rating="1">★</span>
+                        </div>
+                        <input type="hidden" id="ratingValue" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reviewerName">اسمك (اختياري)</label>
+                        <input type="text" class="form-input" id="reviewerName" placeholder="يمكنك إدخال اسم مستعار">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reviewText">تعليقك</label>
+                        <textarea class="review-textarea" id="reviewText" placeholder="اكتب رأيك عن خدمة النقل..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">ماذا تقييم تحديداً؟</label>
+                          <!--اختار عن شو بدك تعطي رأيك -->
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="review-category" value="النظافة">
+                                <span>النظافة</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="review-category" value="الراحة">
+                                <span>الراحة</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="review-category" value="الالتزام بالمواعيد">
+                                <span>الالتزام بالمواعيد</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="review-category" value="تعامل السائقين">
+                                <span>تعامل السائقين</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <input type="checkbox" class="review-category" value="الأسعار">
+                                <span>الأسعار</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button class="form-btn" id="submitReviewBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>إرسال التقييم</span>
+                    </button>
+                </div>
+                
+                <div class="reviews-list" id="reviewsList">
+                    <!-- Reviews will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
